@@ -1,0 +1,23 @@
+{
+  "name": "easyaccounts-cloudflare",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "dev": "wrangler dev",
+    "check": "npm test"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "miniflare": "4.20260730.0",
+    "wrangler": "^4.0.0"
+  },
+  "allowScripts": {
+    "workerd@1.20260730.1": true,
+    "workerd@1.20261012.1": true,
+    "esbuild@0.28.2": true
+  }
+}

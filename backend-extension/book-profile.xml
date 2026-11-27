@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.20.xsd">
+  <changeSet id="personal-book-profile-v1" author="personal-ledger">
+    <createTable tableName="book_profile">
+      <column name="id" type="int"><constraints primaryKey="true" nullable="false"/></column>
+      <column name="currency" type="char(3)"><constraints nullable="false"/></column>
+      <column name="created_at" type="datetime" defaultValueComputed="CURRENT_TIMESTAMP"><constraints nullable="false"/></column>
+    </createTable>
+  </changeSet>
+  <changeSet id="personal-jpy-integer-guards-v1" author="personal-ledger">
+    <sql splitStatements="false">CREATE TRIGGER book_jpy_flow_insert BEFORE INSERT ON flow FOR EACH ROW BEGIN IF (SELECT currency FROM book_profile WHERE id=1)='JPY' AND CAST(NEW.money AS DECIMAL(20,2))!=TRUNCATE(CAST(NEW.money AS DECIMAL(20,2)),0) THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='JPY requires whole yen'; END IF; END</sql>
+    <sql splitStatements="false">CREATE TRIGGER book_jpy_flow_update BEFORE UPDATE ON flow FOR EACH ROW BEGIN IF (SELECT currency FROM book_profile WHERE id=1)='JPY' AND CAST(NEW.money AS DECIMAL(20,2))!=TRUNCATE(CAST(NEW.money AS DECIMAL(20,2)),0) THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='JPY requires whole yen'; END IF; END</sql>
+    <sql splitStatements="false">CREATE TRIGGER book_jpy_account_insert BEFORE INSERT ON account FOR EACH ROW BEGIN IF (SELECT currency FROM book_profile WHERE id=1)='JPY' AND (CAST(NEW.money AS DECIMAL(20,2))!=TRUNCATE(CAST(NEW.money AS DECIMAL(20,2)),0) OR CAST(COALESCE(NULLIF(NEW.exempt_money,''),'0') AS DECIMAL(20,2))!=TRUNCATE(CAST(COALESCE(NULLIF(NEW.exempt_money,''),'0') AS DECIMAL(20,2)),0)) THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='JPY requires whole yen'; END IF; END</sql>
+    <sql splitStatements="false">CREATE TRIGGER book_jpy_account_update BEFORE UPDATE ON account FOR EACH ROW BEGIN IF (SELECT currency FROM book_profile WHERE id=1)='JPY' AND (CAST(NEW.money AS DECIMAL(20,2))!=TRUNCATE(CAST(NEW.money AS DECIMAL(20,2)),0) OR CAST(COALESCE(NULLIF(NEW.exempt_money,''),'0') AS DECIMAL(20,2))!=TRUNCATE(CAST(COALESCE(NULLIF(NEW.exempt_money,''),'0') AS DECIMAL(20,2)),0)) THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='JPY requires whole yen'; END IF; END</sql>
+  </changeSet>
+  <changeSet id="personal-jpy-integer-guards-v2" author="personal-ledger">
+    <sql>DROP TRIGGER IF EXISTS book_jpy_flow_insert</sql>
+    <sql>DROP TRIGGER IF EXISTS book_jpy_flow_update</sql>
+    <sql>DROP TRIGGER IF EXISTS book_jpy_account_insert</sql>
+    <sql>DROP TRIGGER IF EXISTS book_jpy_account_update</sql>
+    <sql splitStatements="false">CREATE TRIGGER book_jpy_flow_insert BEFORE INSERT ON flow FOR EACH ROW BEGIN IF (SELECT currency FROM book_profile WHERE id=1)='JPY' AND TRIM(NEW.money) NOT REGEXP '^[+-]?[0-9]+([.]0+)?$' THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='JPY requires whole yen'; END IF; END</sql>
+    <sql splitStatements="false">CREATE TRIGGER book_jpy_flow_update BEFORE UPDATE ON flow FOR EACH ROW BEGIN IF (SELECT currency FROM book_profile WHERE id=1)='JPY' AND TRIM(NEW.money) NOT REGEXP '^[+-]?[0-9]+([.]0+)?$' THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='JPY requires whole yen'; END IF; END</sql>
+    <sql splitStatements="false">CREATE TRIGGER book_jpy_account_insert BEFORE INSERT ON account FOR EACH ROW BEGIN IF (SELECT currency FROM book_profile WHERE id=1)='JPY' AND (TRIM(NEW.money) NOT REGEXP '^[+-]?[0-9]+([.]0+)?$' OR TRIM(COALESCE(NULLIF(NEW.exempt_money,''),'0')) NOT REGEXP '^[+-]?[0-9]+([.]0+)?$') THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='JPY requires whole yen'; END IF; END</sql>
+    <sql splitStatements="false">CREATE TRIGGER book_jpy_account_update BEFORE UPDATE ON account FOR EACH ROW BEGIN IF (SELECT currency FROM book_profile WHERE id=1)='JPY' AND (TRIM(NEW.money) NOT REGEXP '^[+-]?[0-9]+([.]0+)?$' OR TRIM(COALESCE(NULLIF(NEW.exempt_money,''),'0')) NOT REGEXP '^[+-]?[0-9]+([.]0+)?$') THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='JPY requires whole yen'; END IF; END</sql>
+  </changeSet>
+</databaseChangeLog>

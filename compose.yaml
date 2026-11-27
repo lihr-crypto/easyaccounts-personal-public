@@ -1,0 +1,73 @@
+name: easyaccounts-trial
+
+services:
+  db:
+    image: 775495797/easyaccounts-mysql:2.7.0
+    restart: unless-stopped
+    environment:
+      TZ: Asia/Shanghai
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD:?Run scripts/init-trial.py first}
+      MYSQL_DATABASE: yd_jz
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: [CMD-SHELL, 'MYSQL_PWD="$$MYSQL_ROOT_PASSWORD" mysql --protocol=TCP -h127.0.0.1 -uroot -N -B yd_jz -e "SELECT 1" >/dev/null']
+      interval: 5s
+      timeout: 5s
+      start_period: 60s
+      retries: 60
+
+  server:
+    image: easyaccounts-shortcut-server:local
+    platform: linux/amd64
+    build:
+      context: ./backend-extension
+    restart: unless-stopped
+    environment:
+      DB_PASSWORD: ${DB_PASSWORD}
+      TZ: Asia/Shanghai
+      JAVA_TOOL_OPTIONS: -Dlogging.level.com.deepblue.yd_jz=INFO -Dledger.currency=${BOOK_CURRENCY:-CNY}
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - ${DATA_DIR:-./data}/sql:/Ledger/backup
+      - ${DATA_DIR:-./data}/excel/month:/Ledger/excel/month
+      - ${DATA_DIR:-./data}/excel/screen:/Ledger/excel/screen
+      - ${DATA_DIR:-./data}/excel/analysis:/Ledger/excel/analysis
+      - ${DATA_DIR:-./data}/images:/Ledger/images
+      - ${DATA_DIR:-./data}/logs:/Ledger/logs
+      - ${DATA_DIR:-./data}/auth:/Ledger/auth
+
+  bridge:
+    image: easyaccounts-shortcut-bridge:local
+    build:
+      context: ./bridge
+    restart: unless-stopped
+    environment:
+      EASYACCOUNTS_BASE_URL: http://server:8081
+      TRIAL_USERNAME: ${TRIAL_USERNAME}
+      TRIAL_PASSWORD: ${TRIAL_PASSWORD}
+      MOBILE_TOKEN: ${MOBILE_TOKEN:?Run scripts/init-trial.py first}
+      BOOK_CURRENCY: ${BOOK_CURRENCY:-CNY}
+      CLOUDFLARE_ACCOUNT_ID: ${CLOUDFLARE_ACCOUNT_ID:-}
+      CLOUDFLARE_API_TOKEN: ${CLOUDFLARE_API_TOKEN:-}
+    depends_on:
+      - server
+    volumes:
+      - ${DATA_DIR:-./data}/bridge:/data
+
+  web:
+    image: 775495797/easyaccounts-nginx:4.1.0
+    restart: unless-stopped
+    ports:
+      - "${TRIAL_BIND:-0.0.0.0}:${TRIAL_PORT:-10669}:80"
+    depends_on:
+      - server
+      - bridge
+    volumes:
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - ${DATA_DIR:-./data}:/usr/share/nginx/html/resources:ro
+
+volumes:
+  mysql-data:

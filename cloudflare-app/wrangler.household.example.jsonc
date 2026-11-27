@@ -1,0 +1,18 @@
+{
+  "name": "easyaccounts-personal-jpy",
+  "account_id": "YOUR_CLOUDFLARE_ACCOUNT_ID",
+  "main": "src/worker.mjs",
+  "compatibility_date": "2026-10-15",
+  "assets": {"directory":"web/dist","binding":"ASSETS","run_worker_first":true,"html_handling":"none"},
+  "d1_databases": [
+    {"binding":"DB","database_name":"YOUR_EXISTING_PRIMARY_D1","database_id":"YOUR_EXISTING_D1_ID","migrations_dir":"migrations"},
+    {"binding":"DB_PARTNER","database_name":"YOUR_NEW_PARTNER_D1","database_id":"YOUR_NEW_D1_ID","migrations_dir":"migrations"}
+  ],
+  "vars": {
+    "BOOK_CURRENCY":"JPY",
+    "AUTH_MODE":"household",
+    "HOUSEHOLD_OWNER":"primary",
+    "HOUSEHOLD_SHARING":"combined",
+    "HOUSEHOLD_SETUP_ENABLED":"false"
+  }
+}

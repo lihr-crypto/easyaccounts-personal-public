@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f5f7fc">
+  <title>截图记账 · EasyAccounts</title>
+  <link rel="stylesheet" href="/shortcut/style.css">
+  <script src="/shortcut/app.js" type="module"></script>
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="我的账本"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="apple-touch-icon" sizes="180x180" href="/shortcut/apple-touch-icon.png"><link rel="manifest" href="/shortcut/manifest.webmanifest"></head>
+<body>
+  <main>
+    <header><a href="/shortcut/home" class="back">‹ 我的账本</a><span class="brand">EasyAccounts</span></header>
+    <h1 id="page-title">截图记账</h1><p id="page-intro" class="intro">识别、核对，确认后保存到账本。</p>
+    <section id="connect-card" class="card">
+      <h2>连接你的账本</h2><p>输入本机提供的连接码。连接后可以核对和保存草稿。</p>
+      <form id="connect-form"><label for="connection">连接码</label><input id="connection" type="password" required autocomplete="off"><button type="submit">连接</button></form>
+    </section>
+    <section id="capture-card" class="card" hidden>
+      <div class="title-row"><h2>开始记一笔</h2><span id="recognition-badge" class="badge">正在检查</span></div>
+      <p id="recognition-note"></p>
+      <label class="file-button" for="screenshot">选择支付截图<input id="screenshot" type="file" accept="image/png,image/jpeg,image/webp" disabled></label>
+      <a class="link-button secondary" href="/shortcut/?manual=1">直接手工记一笔</a><button id="demo-button" class="secondary" type="button">体验示例账单</button>
+      <p class="small">当前账本按<span data-currency-name>人民币</span>记录。截图中的转账、还款和币种都需要核对。</p>
+      <p class="small"><a href="/shortcut/install.shortcut">下载 iPhone 截图快捷指令</a></p>
+      <p class="small"><a href="/shortcut/history">从鲨鱼记账导入历史账单</a></p>
+    </section>
+    <section id="draft-card" class="card" hidden>
+      <div class="title-row"><h2>核对账目</h2><span id="draft-badge" class="badge"></span></div>
+      <p id="draft-help">核对下面的信息，取消草稿不会增加账目。</p>
+      <form id="draft-form">
+        <fieldset id="fields">
+          <label for="merchant">商户或交易说明</label><input id="merchant" maxlength="160" required>
+          <div class="columns"><div><label for="amount" data-money-label="金额">金额 · 人民币</label><input id="amount" inputmode="decimal" required></div><div><label for="date">交易日期</label><input id="date" type="date" required></div></div>
+          <p class="small" data-currency-rule></p><label for="type">交易类型</label><select id="type" required><option value="">请选择</option><option value="expense">支出</option><option value="income">收入</option><option value="transfer">内部转账 / 信用卡还款</option></select>
+          <label id="account-label" for="account">付款账户</label><select id="account" required></select>
+          <div id="target-field" hidden><label for="target">转入账户</label><select id="target"></select></div>
+          <label for="category">分类</label><select id="category" required></select><p id="category-hint" class="small"></p>
+          <label for="note">备注</label><textarea id="note" rows="2" maxlength="300"></textarea>
+          <p class="small">商户与备注合计最多 100 字，较长说明请先缩短。</p>
+          <label id="currency-check" class="check" hidden><input id="converted" type="checkbox"><span id="currency-check-label">我已核对币种，按人民币填写或换算金额</span></label>
+          <div id="history-checks" hidden>
+            <p id="history-hint" class="small"></p>
+            <label class="check"><input id="history-balance" type="checkbox"><span>我已核对期初余额；这笔历史账单需要计入当前账户余额，且尚未在此账本记过</span></label>
+            <label id="duplicate-check" class="check" hidden><input id="duplicate-confirmed" type="checkbox"><span>已核对疑似重复项，确认这是一笔需单独保留的交易</span></label>
+            <p class="small"><a id="history-back" href="/shortcut/history">返回历史导入预览</a></p>
+          </div>
+        </fieldset>
+        <button id="save-button" type="submit">确认保存</button><button id="cancel-button" class="secondary" type="button">取消草稿</button>
+      </form>
+    </section>
+    <p id="message" class="message" role="status" aria-live="polite"></p>
+    <section id="result-card" class="card result" hidden><h2 id="result-title"></h2><p id="result-note"></p><a class="link-button" href="/?view=ledger">查看账本流水</a></section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,8 @@
+{
+  "name": "easyaccounts-personal",
+  "category": "finance",
+  "title": "个人记账：Cloudflare 版与本地适配层",
+  "status": "current",
+  "catalog": "https://github.com/lihr-crypto/app-catalog",
+  "migration_date": "2026-10-18"
+}

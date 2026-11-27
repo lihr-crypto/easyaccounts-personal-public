@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f5f7fc">
+  <title>历史账单导入 · EasyAccounts</title>
+  <link rel="stylesheet" href="/shortcut/style.css"><script src="/shortcut/history.js" type="module"></script>
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="我的账本"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="apple-touch-icon" sizes="180x180" href="/shortcut/apple-touch-icon.png"><link rel="manifest" href="/shortcut/manifest.webmanifest"></head>
+<body><main>
+  <header><a class="back" href="/shortcut/home">‹ 我的账本</a><span class="brand">EasyAccounts</span></header>
+  <h1>导入历史账单</h1><p class="intro">从鲨鱼记账等应用的明细截图中提取账目。</p>
+  <section id="connect-card" class="card">
+    <h2>连接你的账本</h2><form id="connect-form"><label for="connection">连接码</label><input id="connection" type="password" autocomplete="off" required><button type="submit">连接</button></form>
+  </section>
+  <section id="upload-card" class="card" hidden>
+    <div class="title-row"><h2>选择历史截图</h2><span id="recognition-badge" class="badge"></span></div>
+    <p>截图请包含日期标题和完整明细。可一次选择最多 10 张；识别后先预览，逐笔核对才会入账。识别时图片和分类名称会发送到 Cloudflare。</p>
+    <div class="columns"><div><label for="year">截图年份 · 可留空</label><input id="year" inputmode="numeric" maxlength="4" placeholder="例如 2024"></div><div><label for="currency">原账本币种</label><select id="currency"><option value="">待核对</option><option value="CNY">人民币 CNY</option><option value="JPY">日元 JPY</option></select></div></div>
+    <p class="small">只在整张截图属于同一年时填写年份；跨年截图请分开识别。未显示年份、也未填写时，会保留空日期供你补全。</p>
+    <label class="file-button" for="screenshots">选择多张账单截图<input id="screenshots" type="file" multiple accept="image/png,image/jpeg,image/webp" disabled></label>
+    <button id="demo-button" class="secondary" type="button">体验历史账单示例</button>
+    <p class="small">当前账本按<span data-currency-name>人民币</span>记录。导入历史收支会改变账户余额，请先设置对应的期初余额，避免与已填的当前余额重复计算。</p>
+  </section>
+  <p id="message" class="message" role="status" aria-live="polite"></p>
+  <section id="retry-card" class="card" hidden><h2>未完成的截图</h2><ul id="failed-files" class="small"></ul><p class="small">只重试失败项，并沿用本次年份和币种。修改这些信息或刷新页面后需重新选择原截图，已完成的批次仍会复用。</p><button id="retry-button" class="secondary" type="button">重试失败截图</button></section>
+  <section id="preview-card" class="card" hidden>
+    <h2 id="batch-title"></h2><p id="batch-summary"></p><div id="rows"></div>
+    <p class="small">疑似重复只做提示。两笔真实的同额消费可以分别保留；同一截图再次上传会返回原批次。此处只与本导入工具的历史草稿比对。</p>
+  </section>
+  <section id="batches-card" class="card" hidden><h2>之前的导入批次</h2><div id="batches"></div></section>
+</main></body>
+</html>

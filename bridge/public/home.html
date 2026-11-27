@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f5f7fc"><title>我的账本 · EasyAccounts</title><link rel="stylesheet" href="/shortcut/style.css"><script src="/shortcut/home.js" type="module"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="我的账本"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="apple-touch-icon" sizes="180x180" href="/shortcut/apple-touch-icon.png"><link rel="manifest" href="/shortcut/manifest.webmanifest"></head>
+<body><main>
+  <header><a class="back" href="/?view=ledger">流水与账户</a><span class="brand">EasyAccounts</span></header>
+  <h1>我的账本</h1><p class="intro">消费、预算和账户余额，一处查看。</p>
+  <section id="connect-card" class="card"><h2>连接你的账本</h2><form id="connect-form"><label for="connection">连接码</label><input id="connection" type="password" required autocomplete="off"><button type="submit">连接</button></form></section>
+  <div id="overview" hidden>
+    <section class="card"><div class="title-row"><h2>月度消费</h2><input id="month" aria-label="统计月份" type="month" class="month-picker"></div>
+      <p class="metric-label" data-money-label="月度消费">月度消费 · 人民币</p><strong id="spent" class="hero-value"></strong>
+      <div class="columns summary-columns"><div><span class="metric-label">预算剩余</span><strong id="remaining" class="metric"></strong></div><div><span class="metric-label">月度预算</span><strong id="budget" class="metric"></strong></div></div>
+      <progress id="progress" max="100" value="0" aria-label="预算使用比例"></progress><p id="budget-note" class="small"></p>
+      <div class="columns summary-columns"><div><span class="metric-label">月度收入</span><strong id="income" class="metric"></strong></div><div><span class="metric-label">收支结余</span><strong id="surplus" class="metric"></strong></div></div>
+      <button id="edit-budget" class="secondary" type="button">设置本月预算</button><p id="budget-source" class="small" hidden></p>
+      <p id="counting-note" class="small"></p>
+    </section>
+    <section id="budget-editor" class="card" hidden><h2>设置月度预算</h2><form id="budget-form"><fieldset id="budget-fields"><label for="total-limit" data-money-label="总预算">总预算 · 人民币</label><input id="total-limit" inputmode="decimal" placeholder="留空表示未设置"><p class="small" data-currency-rule></p><h3>分类预算</h3><div id="budget-rows"></div><button id="add-category" type="button" class="secondary">添加分类预算</button><h3>投资与储蓄计划</h3><p class="small">这些资金分配不计入消费预算；实际存入后再记转账。</p><div id="allocation-rows"></div><button id="add-allocation" type="button" class="secondary">添加资金分配</button></fieldset><button id="save-budget" type="submit">保存预算</button><button id="close-budget" type="button" class="secondary">收起</button></form></section>
+    <section id="allocation-card" class="card" hidden><h2>月度资金分配</h2><p class="metric-label" data-money-label="资金计划合计">资金计划合计 · 人民币</p><strong id="planned-total" class="hero-value"></strong><div class="columns summary-columns"><div><span class="metric-label">消费预算</span><strong id="planned-expenses" class="metric"></strong></div><div><span class="metric-label">投资与储蓄计划</span><strong id="allocated-total" class="metric"></strong></div></div><div id="allocations"></div><p class="small">这里显示计划金额。实际存入后再记转账，消费仍按上方消费预算统计。</p></section>
+    <section class="card"><h2>分类支出</h2><div id="category-summary"></div></section>
+    <section class="card"><h2>当前资产与负债</h2><p class="metric-label" data-money-label="账户净余额">账户净余额 · 人民币</p><strong id="net-balance" class="hero-value"></strong><div class="columns summary-columns"><div><span class="metric-label">资产 · 正余额</span><strong id="assets" class="metric"></strong></div><div><span class="metric-label">负债 · 负余额</span><strong id="liabilities" class="metric"></strong></div></div><div id="accounts"></div><p id="exempt-note" class="small"></p><p class="small">按有效账户的当前余额计算，切换统计月份不改变此处的时间口径。编辑账户、记账和还款后，刷新会读取最新数据。</p></section>
+    <section class="card"><h2>记账与迁移</h2><a class="link-button" href="/shortcut/?manual=1">记一笔</a><a class="link-button secondary" href="/?view=ledger">查看流水 / 管理账户</a><a class="link-button secondary" href="/shortcut/">截图记账</a><a class="link-button secondary" href="/shortcut/history">导入鲨鱼历史账单</a><p id="recognition-note" class="small"></p><p class="small"><a href="/shortcut/install.shortcut">下载 iPhone 截图快捷指令</a></p></section>
+    <section class="card"><h2>数据备份</h2><p id="backup-note"></p><details><summary>备份与恢复说明</summary><p class="small">完整备份保存在 Mac 本地，包含账本、草稿、预算、附件和登录配置。恢复工具只在独立环境演练，不覆盖当前账本。</p><p class="small">在项目目录运行 <code>python3 scripts/backup-full.py</code> 创建新备份。</p></details></section>
+    <button id="refresh" class="secondary" type="button">刷新数据</button><p id="updated" class="small"></p>
+  </div>
+  <p id="message" class="message" role="status" aria-live="polite"></p>
+</main></body></html>
